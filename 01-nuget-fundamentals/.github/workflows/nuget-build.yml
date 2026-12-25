@@ -1,0 +1,32 @@
+name: Build NuGet package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.405'
+      - name: Pack Nexus.Calculator
+        run: >
+          dotnet pack labs/01-nuget-fundamentals/producer/Nexus.Calculator/Nexus.Calculator.csproj
+          -c Release -p:PackageVersion=0.1.0 -o artifacts
+      - name: Upload the package
+        if: ${{ !env.ACT }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: nexus-calculator-0.1.0
+          path: artifacts/Nexus.Calculator.0.1.0.nupkg
+          if-no-files-found: error
